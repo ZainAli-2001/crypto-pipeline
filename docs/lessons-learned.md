@@ -62,11 +62,16 @@ Problems and surprises from building and running the pipeline, in the order they
 
 **Why.** DDL reads no data. Scan figures appear only when the view is queried. A `SELECT * FROM latest_snapshot` over 13 files scanned 56.06 KB, and Athena bills a 10 MB minimum per query, so queries at this scale all cost the minimum.
 
-## 9. Budget alert emails show "Pending" verification
+## 9. Budget alert emails showed "Pending" verification
 
-**What I observed.** The notification email on the budgets shows as pending verification, so alert emails may not be delivered. Status as of 2026-10-29: unresolved.
+**What I observed.** Early in the run, the notification email on the budgets
+showed as pending verification, so alert emails might not have been delivered.
 
-**What I did.** Treat the weekly manual check (Cost Explorer by charge type, see `cost-log.md`) as the real safeguard, not the alerts.
+**What I did.** Checked spend manually each week (Cost Explorer by charge
+type) in the meantime. Both emails are now verified *(2026-11-04)*.
+
+**Takeaway.** Confirm that an alert channel works before relying on it, and
+keep a manual check running until you have.
 
 **Takeaway.** An alert that may not arrive isn't a control. Keep a manual check on a fixed day each week.
 
@@ -157,3 +162,26 @@ day. They matched in week 3, which made the object total the reference.
 **Takeaway.** When two sources disagree, don't pick the one that looks
 plausible. Check one against the other on the same day, and record which
 method you trust and why.
+
+## 16. Derive expected counts from the schedule's actual boundaries
+
+**What happened.** I planned for 730 snapshots, assuming a final run at 23:00
+UTC on 27 Nov. The schedule ended at 23:00:00 and runs fire at about two
+minutes past the hour, so the last run was at 22:02:57 and the last snapshot
+is 22:00. The real count was 729, which B1 and a direct Athena count confirmed.
+
+**Takeaway.** Work out expected counts from the schedule's end time and its
+real offset, not from round numbers. Also expect folder placeholders to
+inflate the console's object counts by one.
+
+## 17. A per-service cost export nets credits unless you exclude them
+
+**What happened.** My first by-service exports showed $0 for every service
+except S3, which showed a rounding residue of -$0.0000000019. Credits were
+netted against each service's usage, so the table looked empty.
+
+**What I did.** Re-exported with credits excluded. It showed gross usage: S3
+96.3%, Athena 3.6%, Secrets Manager 0.09%, matching the charge-type total.
+
+**Takeaway.** On a credit-funded account, check whether an export includes
+credits before reading it. Reconcile a breakdown against the total.

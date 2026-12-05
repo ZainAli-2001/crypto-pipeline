@@ -185,3 +185,17 @@ netted against each service's usage, so the table looked empty.
 
 **Takeaway.** On a credit-funded account, check whether an export includes
 credits before reading it. Reconcile a breakdown against the total.
+
+## 18. CLI access was worth setting up, even though it came late
+
+**What happened.** Most of the build was done through the console. Once CLI
+access was working (after an early block that later resolved), bulk
+operations that would have been slow or impossible in the console became a
+few commands: syncing 729 files to two local backups (`aws s3 sync`),
+checking a bucket's real object count and size (`aws s3 ls --summarize`),
+and tearing down the ingestion resources in a short, repeatable script
+instead of clicking through five separate console pages.
+
+**Takeaway.** For a project with more than a handful of objects, set up CLI
+access early. It replaces repetitive console work with commands that can be
+copied, checked and re-run.

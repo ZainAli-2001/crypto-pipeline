@@ -2,7 +2,7 @@
 
 An hourly serverless ETL pipeline that snapshots the top 250 cryptocurrencies by market cap from CoinGecko, stores them as Parquet on S3, and makes them queryable through Athena. It ran for a month, and the main deliverable is a documented cost log of what it takes to run.
 
-> **Status: run complete.** 729 hourly snapshots, 2026-10-28 to 2026-11-27. The LLM query layer (Part 2) is still to come.
+> **Status: run complete.** 729 hourly snapshots, 2026-10-28 to 2026-11-27. Ingestion resources (schedule, Lambda, SSM parameter) were torn down on 2026-12-05; the S3 buckets and Athena table are kept for Part 2. The LLM query layer (Part 2) is still to come.
 
 ## Architecture
 

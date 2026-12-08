@@ -94,6 +94,8 @@ Final activity window: 25 Nov 13:05 to 28 Nov 12:05 UTC. Last scheduled run 27 N
 - Athena bills a 10 MB minimum per query, so tiny scans still cost the minimum.
 - B1's scan grew linearly with file count (13 files: 1.28 KB; 168 files: 16.57 KB, about 0.1 KB per file). B2 minus B1 stays near 54 KB, so the growth appears to be per-file overhead only (inferred).
 - Run time shows no trend yet (B1 563 ms to 785 ms, B2 1.4 s to 931 ms). Single readings are noisy; the trend over several weeks is what matters.
+- Part 2: questions that go through `coin_registry` or `prices_core` each scan
+  about 2.4 to 4.7 MB (the registry rescan), billed at the 10 MB minimum.
 
 **Provisional figure**
 

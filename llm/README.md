@@ -40,3 +40,20 @@ exposes three columns:
 
 Depeg analysis is limited to USD-pegged coins, because the dataset has no EUR,
 JPY, RUB or gold price series to compare against.
+
+## Known trade-off: the registry rescans the table
+
+`coin_registry` is a view, so every query that uses it (including
+`prices_core`, which joins it) recomputes it from `crypto_hourly_records`. It
+reads `snapshot_ts`, `id`, `symbol` and `name` across all 729 files each time,
+whatever the question asks. Measured on the final dataset: queries on the
+registry scanned 2.40 MB, counting rows through the prices view scanned
+4.65 MB, and a query that reads only `snapshot_ts` (B1) scanned 71.90 KB.
+Athena bills a 10 MB minimum per query, so at this size all of these cost the
+same minimum. The effect shows in scanned bytes and run time, not in spend.
+
+The registry was built after ingestion ended, so this overhead was not part of
+the weekly cost log. At larger scale I would materialise the registry once
+(a CTAS table in Parquet) and refresh it on a schedule. With a frozen dataset
+it would never need refreshing, but I kept it as a view so the tiers and
+metadata stay plain SQL that is easy to change.

@@ -9,3 +9,8 @@ __pycache__/
 # full data exports stay local; only data-sample/ is committed
 *.parquet
 !data-sample/*.parquet
+
+#coin_verification files
+coin_verification/*
+!coin_verification/review_coins.py
+!coin_verification/README.md

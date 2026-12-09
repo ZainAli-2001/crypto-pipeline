@@ -1,0 +1,86 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AthenaRunInLlmWorkgroupOnly",
+      "Effect": "Allow",
+      "Action": [
+        "athena:StartQueryExecution",
+        "athena:StopQueryExecution",
+        "athena:GetQueryExecution",
+        "athena:GetQueryResults",
+        "athena:GetWorkGroup"
+      ],
+      "Resource": "arn:aws:athena:<REGION>:<ACCOUNT_ID>:workgroup/llm"
+    },
+    {
+      "Sid": "GlueReadOneDatabase",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetTables",
+        "glue:GetPartition",
+        "glue:GetPartitions",
+        "glue:BatchGetPartition"
+      ],
+      "Resource": [
+        "arn:aws:glue:<REGION>:<ACCOUNT_ID>:catalog",
+        "arn:aws:glue:<REGION>:<ACCOUNT_ID>:database/crypto_pipeline",
+        "arn:aws:glue:<REGION>:<ACCOUNT_ID>:table/crypto_pipeline/*"
+      ]
+    },
+    {
+      "Sid": "ReadCuratedObjects",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::<DATA_BUCKET>/curated/*"
+    },
+    {
+      "Sid": "ListCuratedPrefix",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::<DATA_BUCKET>",
+      "Condition": { "StringLike": { "s3:prefix": "curated/*" } }
+    },
+    {
+      "Sid": "WriteAndReadLlmResults",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": "arn:aws:s3:::<RESULTS_BUCKET>/llm/*"
+    },
+    {
+      "Sid": "ListLlmResultsPrefix",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::<RESULTS_BUCKET>",
+      "Condition": { "StringLike": { "s3:prefix": "llm/*" } }
+    },
+    {
+      "Sid": "BucketLocationForAthena",
+      "Effect": "Allow",
+      "Action": "s3:GetBucketLocation",
+      "Resource": [
+        "arn:aws:s3:::<DATA_BUCKET>",
+        "arn:aws:s3:::<RESULTS_BUCKET>"
+      ]
+    },
+    {
+      "Sid": "DenyRawObjects",
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": "arn:aws:s3:::<DATA_BUCKET>/raw/*"
+    },
+    {
+      "Sid": "DenyWritesToCurated",
+      "Effect": "Deny",
+      "Action": ["s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::<DATA_BUCKET>/curated/*"
+    }
+  ]
+}

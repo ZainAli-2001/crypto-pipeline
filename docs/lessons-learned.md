@@ -199,3 +199,22 @@ instead of clicking through five separate console pages.
 **Takeaway.** For a project with more than a handful of objects, set up CLI
 access early. It replaces repetitive console work with commands that can be
 copied, checked and re-run.
+
+## 19. Check IAM policies with Access Analyzer before using them
+
+**What happened.** I wrote an explicit Deny on listing `raw/` using `s3:prefix`
+and described `raw/` as "denied twice". Access Analyzer's `validate-policy`
+flagged it: a Deny on `s3:prefix` only matches requests that send that exact
+prefix, so a listing with no prefix or a shorter one would not match it.
+
+**Why it was safe to remove.** The listing Allow already requires the prefix to
+match `curated/*`, so any other listing request has no Allow and is refused.
+The Deny added nothing and made the policy look stronger than it was.
+
+**What I did.** Removed the statement, kept the object-level Deny on `raw/*`,
+and confirmed with tests under the restricted profile that listing the bucket
+root and reading `raw/` are both denied.
+
+**Takeaway.** Restrict listing with an Allow that carries a prefix condition,
+not a Deny. Run `aws accessanalyzer validate-policy` on every policy, and test
+the restrictions with the restricted credentials.

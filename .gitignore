@@ -14,3 +14,5 @@ __pycache__/
 coin_verification/*
 !coin_verification/review_coins.py
 !coin_verification/README.md
+
+*.local.json

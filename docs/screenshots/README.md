@@ -15,6 +15,7 @@ One folder per topic, numbered in build order:
 | `04-athena/` | Query results and data scanned |
 | `05-budget/` | Budget list, filters and scope |
 | `06-billing/` | Cost Explorer by charge type, credits, weekly readings |
+| `07-llm-access/` | LLM workgroup settings, `llm-app` user permissions, a successful query and the access-denied tests |
 
 ## Naming
 
@@ -25,6 +26,8 @@ include the week: `2026-11-04-week1-cost-by-charge-type.png`.
 
 Account ID, email and bucket names are covered before committing.
 Unedited originals are kept outside the repo.
+Error messages from the access tests include the user ARN. The account ID is
+covered; `user/llm-app` stays visible.
 
 ## Notes on what you'll see
 

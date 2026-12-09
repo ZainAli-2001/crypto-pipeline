@@ -1,0 +1,2 @@
+sqlglot==30.39.0
+pytest

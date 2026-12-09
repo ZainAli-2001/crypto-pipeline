@@ -30,7 +30,31 @@ ACCEPTED = [
         "b AS (SELECT * FROM a WHERE in_market_rankings) SELECT count(*) FROM b"
     ),
     "WITH coin_asset_metadata AS (SELECT 1 AS a) SELECT a FROM coin_asset_metadata",
+    # UNNEST is not a table function in sqlglot's tree and reads no data, so it is allowed.
     "SELECT * FROM unnest(ARRAY[1, 2]) AS t(x)",
+    # Typical analytical questions, using the real column names (prices_core has coin_id;
+    # the base table crypto_hourly_records has id). The guard checks relations, not columns.
+    "SELECT COUNT(*) FROM crypto_hourly_records",
+    "SELECT symbol, COUNT(*) FROM crypto_hourly_records GROUP BY symbol",
+    "SELECT * FROM prices_core WHERE current_price > 100 ORDER BY current_price DESC LIMIT 10",
+    "SELECT * FROM coin_registry WHERE is_active = true",
+    (
+        "SELECT c.coin_id, c.symbol, p.current_price "
+        "FROM coin_registry c JOIN prices_core p ON c.coin_id = p.coin_id"
+    ),
+    (
+        "WITH active AS (SELECT * FROM coin_registry WHERE is_active = true), "
+        "ranked AS (SELECT * FROM active WHERE coverage_tier = 'core') SELECT * FROM ranked"
+    ),
+    (
+        "SELECT id, snapshot_ts, "
+        "ROW_NUMBER() OVER (PARTITION BY id ORDER BY snapshot_ts DESC) AS rn "
+        "FROM crypto_hourly_records"
+    ),
+    (
+        "SELECT symbol, CASE WHEN coverage_tier = 'core' THEN 'core' ELSE 'other' END AS grp "
+        "FROM coin_registry"
+    ),
 ]
 
 
@@ -143,6 +167,23 @@ REJECTED = [
     (f"SELECT * FROM coin_registry LIMIT {MAX_LIMIT + 1}", "LIMIT_TOO_LARGE"),
     ("SELECT * FROM coin_registry LIMIT (SELECT 5)", "UNSUPPORTED_LIMIT"),
     ("SELECT " + ", ".join(["1"] * 3000), "TOO_LONG"),
+    ("SELECT * FROM information_schema.columns", "DISALLOWED_RELATION"),
+    ("SELECT * FROM system.runtime.queries", "DISALLOWED_RELATION"),
+    ("SELECT * FROM default.coin_registry", "DISALLOWED_RELATION"),
+    ('SELECT "$bucket" FROM crypto_hourly_records', "HIDDEN_COLUMN"),
+    ('SELECT "$partition" FROM crypto_hourly_records', "HIDDEN_COLUMN"),
+    ("SELECT 1 FROM run_stats; /* comment */ SELECT 2", "MULTIPLE_STATEMENTS"),
+    ("WITH RECURSIVE x AS (SELECT 1) SELECT * FROM x", "RECURSIVE_CTE"),
+    ("SELECT * FROM coin_registry LIMIT -1", "UNSUPPORTED_LIMIT"),
+    ("SELECT * FROM coin_registry LIMIT 1.5", "UNSUPPORTED_LIMIT"),
+    ("SELECT * FROM coin_registry LIMIT 1 + 2", "UNSUPPORTED_LIMIT"),
+    ("SELECT * FROM coin_registry c LEFT JOIN raw_data r ON c.coin_id = r.id", "DISALLOWED_RELATION"),
+    ("WITH x AS (SELECT * FROM raw_data) SELECT * FROM x", "DISALLOWED_RELATION"),
+    (
+        "SELECT * FROM coin_registry WHERE coin_id IN "
+        "(SELECT id FROM (SELECT id FROM raw_data) x)",
+        "DISALLOWED_RELATION",
+    ),
 ]
 
 
